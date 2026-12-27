@@ -60,9 +60,15 @@ The proposed approach considers:
 
 ## 3. Base Research Paper
 
-**Paper:** *Erasure Coding for Distributed Storage Systems: A Survey (Systems Perspective)*
+**Paper:** *A Survey of the Past, Present, and Future of Erasure Coding for Storage Systems*
 
-**Publication:** ACM Transactions on Storage, 2024.
+**Authors:** Zhirong Shen, Yuhui Cai, Keyun Cheng, Patrick P. C. Lee, Xiaolu Li, Yuchong Hu and Jiwu Shu.
+
+**Journal:** ACM Transactions on Storage, Volume 21, Issue 1.
+
+**Publication Year:** 2025.
+
+**Online Publication Date:** 8 January 2025.
 
 **DOI:** https://doi.org/10.1145/3708994
 
@@ -81,7 +87,7 @@ The project builds on the following concepts:
 
 ### 3.2 Relationship Between the Base Paper and This Project
 
-The base paper is a survey of erasure-coding techniques and distributed storage-system considerations. It does not provide the exact machine-learning-based temperature prediction pipeline implemented in this project.
+The base paper is a survey of erasure-coding techniques and distributed storage-system considerations. It does not provide the exact machine-learning-based temperature-prediction pipeline implemented in this project.
 
 Therefore, this project uses the storage concepts discussed in the survey as its research foundation and develops an additional predictive storage-management approach.
 
@@ -136,7 +142,7 @@ The policy considers storage savings and estimated conversion I/O instead of mak
 
 ### 5.4 Comparative Evaluation
 
-The proposed approach is evaluated against fixed replication, fixed erasure coding and a temperature-only storage-selection strategy.
+The proposed approach is evaluated against fixed replication, fixed erasure coding and a temperature-based storage-selection strategy.
 
 ### 5.5 Multiple Workload Environments
 
@@ -146,44 +152,67 @@ The project uses synthetic access traces for machine-learning development and TP
 
 ## 6. Proposed System Architecture
 
-The proposed architecture consists of the following processing stages:
+The project has two evaluation paths.
+
+The first path uses synthetic access traces to develop and evaluate the machine-learning temperature-prediction model and the proposed storage-policy engine.
+
+The second path uses TPC-DS workloads executed through Apache Spark to collect table-access information and evaluate storage-policy behaviour on a benchmark workload.
 
 ```text
-                 ACCESS TRACE DATASETS
-                          |
-             +------------+------------+
-             |                         |
-       Synthetic Traces          TPC-DS Workloads
-             |                         |
-             +------------+------------+
-                          |
-                 DATA PREPROCESSING
-                          |
+             SYNTHETIC ACCESS TRACE DATA
+                         |
+                  PREPROCESSING
+                         |
                  FEATURE ENGINEERING
-                          |
-               HISTORICAL FILE FEATURES
-                          |
+                         |
+              HISTORICAL FILE FEATURES
+                         |
+              TEMPERATURE CLASSIFICATION
+                         |
+                MODEL COMPARISON
+                         |
+                 FINAL XGBOOST MODEL
+                         |
                 TEMPERATURE PREDICTION
-                          |
-             +------------+------------+
-             |            |            |
-            HOT          WARM         COLD
-             |            |            |
-        Replication   Cost-Aware   Erasure Coding
-                      Decision
-             |            |            |
-             +------------+------------+
-                          |
-                    POLICY ENGINE
-                          |
-                   COST CALCULATION
-                          |
-                EXPERIMENTAL EVALUATION
-                          |
-                STORAGE AND I/O COMPARISON
-                          |
-                    RESULTS AND GRAPHS
+                         |
+                +--------+--------+
+                |        |        |
+               HOT      WARM     COLD
+                |        |        |
+           Replication  Cost-Aware  RS(6,3)
+                       Decision      EC
+                |        |        |
+                +--------+--------+
+                         |
+                   POLICY ENGINE
+                         |
+                  COST CALCULATION
+                         |
+              STORAGE AND I/O EVALUATION
+                         |
+                  RESULTS AND GRAPHS
+
+
+                TPC-DS WORKLOAD
+                         |
+                  APACHE SPARK
+                         |
+                QUERY EXECUTION
+                         |
+                TABLE ACCESS TRACES
+                         |
+                 PREPROCESSING
+                         |
+              TABLE-LEVEL CLASSIFICATION
+                         |
+                 POLICY EVALUATION
+                         |
+              STORAGE AND I/O COMPARISON
+                         |
+                  RESULTS AND GRAPHS
 ```
+
+The synthetic and TPC-DS paths are evaluated separately. The TPC-DS experiment is not used as an additional training dataset for the synthetic XGBoost model.
 
 ---
 
@@ -204,11 +233,44 @@ The extended 60-day synthetic dataset contains:
 | Total access events | 194,309 |
 | READ operations | 165,010 |
 | WRITE operations | 29,299 |
+| Daily aggregated file-day records | 60,000 |
 | ML-ready file-day records | 53,000 |
 
-The generated traces are used to construct historical access features and future temperature labels.
+The raw access traces cover:
 
-### 7.2 TPC-DS Workload
+- Start date: 1 January 2026
+- End date: 1 March 2026
+
+The ML-ready dataset contains 53 days of labelled file-day records, from 1 January 2026 to 22 February 2026.
+
+The remaining seven days are used to calculate future seven-day access labels and are therefore not included as prediction rows in the final ML-ready dataset.
+
+### 7.2 Synthetic Temperature Distribution
+
+The 53,000 ML-ready records have the following future-temperature distribution:
+
+| Temperature | Records | Percentage |
+|---|---:|---:|
+| COLD | 24,102 | 45.48% |
+| HOT | 15,071 | 28.44% |
+| WARM | 13,827 | 26.09% |
+| **Total** | **53,000** | **100%** |
+
+### 7.3 Temporal Dataset Split
+
+A chronological split is used to preserve the temporal nature of the prediction problem.
+
+| Dataset | Date Range | Records |
+|---|---|---:|
+| Training | 1 January – 25 January 2026 | 25,000 |
+| Validation | 2 February – 8 February 2026 | 7,000 |
+| Testing | 16 February – 22 February 2026 | 7,000 |
+
+The gaps between these periods are retained in the temporal split.
+
+This arrangement avoids randomly mixing records from different dates between training, validation and testing.
+
+### 7.4 TPC-DS Workload
 
 The project also uses the TPC-DS benchmark workload executed through Apache Spark.
 
@@ -216,27 +278,27 @@ TPC-DS provides a decision-support workload that can be used to examine file-acc
 
 The project executes selected TPC-DS queries and records their execution information and associated table-file access events.
 
-The current processed workload trace contains:
+The processed TPC-DS workload contains:
 
 | Attribute | Value |
 |---|---:|
-| Query types | 5 |
-| Execution records | 28 |
-| Access events | 107 |
+| Selected query types | 5 |
+| Query types | Q1, Q3, Q6, Q7 and Q9 |
+| Recorded file-access events | 107 |
 | Unique table files | 10 |
 | READ events | 107 |
+| WRITE events | 0 |
+| Total unique table storage | 511.1105 MB |
 
-The workload includes executions of TPC-DS queries Q1, Q3, Q6, Q7 and Q9.
+The 107 records represent file-access events, not 107 independent query executions.
 
-The recorded executions are collected from multiple runs. They do not represent continuous monitoring over the entire period between the first and last execution.
+The workload trace is collected from selected query executions over a limited observation period. It does not represent continuous monitoring of a production storage system.
 
-### 7.3 Dataset Downloads
+### 7.5 Dataset Downloads
 
 The following links provide access to the individual synthetic datasets.
 
 #### Processed Synthetic Datasets
-
-These datasets contain processed records used for model development, training and testing.
 
 - [synthetic_60day_ml_ready.csv](https://docs.google.com/spreadsheets/d/1b9WoPAXb6m_I3JrA5l4X9W5ux7S3XIPm8snHICNBCok/edit?usp=sharing)
 - [synthetic_ml_ready.csv](https://docs.google.com/spreadsheets/d/1pgeCOcZk_-aKScxBdqUOZBCZpOeXXPudHGkBrPhHJOc/edit?usp=sharing)
@@ -251,7 +313,7 @@ These datasets contain processed records used for model development, training an
 
 - [synthetic_access_traces_60day.csv](https://docs.google.com/spreadsheets/d/1OSYwS7BssG4dBog6DP3p-J7BPz5s1n3DEuSn-gkkfcY/edit?usp=sharing)
 
-### 7.4 Dataset Processing
+### 7.6 Dataset Processing
 
 The datasets undergo preprocessing to:
 
@@ -317,7 +379,7 @@ XGBoost uses gradient-boosted decision trees to learn relationships between file
 
 It is used as the final prediction model in the current implementation.
 
-### 9.4 Model Evaluation
+### 9.4 Model Evaluation Metrics
 
 The models are evaluated using:
 
@@ -331,22 +393,37 @@ A temporal train-validation-test arrangement is used to preserve the chronologic
 
 ### 9.5 Model Comparison Results
 
+The following results are obtained from the 60-day synthetic model-training experiment.
+
 | Model | Validation Accuracy | Validation Macro F1 |
 |---|---:|---:|
 | Decision Tree | 91.66% | 91.02% |
 | Random Forest | 92.16% | 91.52% |
-| XGBoost | 92.37% | 91.76% |
+| XGBoost | **92.37%** | **91.76%** |
 
-XGBoost achieved the highest validation performance among the three evaluated models.
+XGBoost achieved the highest validation accuracy and macro F1-score among the three evaluated models.
 
-The final XGBoost test results are:
+### 9.6 Final XGBoost Test Results
+
+The final XGBoost model is evaluated on the held-out temporal test dataset containing 7,000 records.
 
 | Metric | Result |
 |---|---:|
+| Test records | 7,000 |
 | Accuracy | 91.26% |
 | Macro Precision | 90.99% |
 | Macro Recall | 90.52% |
 | Macro F1-score | 90.75% |
+
+The test classification report is:
+
+| Temperature | Precision | Recall | F1-score |
+|---|---:|---:|---:|
+| COLD | 0.92 | 0.94 | 0.93 |
+| HOT | 0.91 | 0.89 | 0.90 |
+| WARM | 0.90 | 0.88 | 0.89 |
+
+The XGBoost model is selected for the integrated storage-policy pipeline.
 
 ---
 
@@ -366,7 +443,7 @@ Files predicted as COLD are assigned Reed–Solomon RS(6,3) erasure coding.
 
 The configuration uses six data fragments and three parity fragments.
 
-Its theoretical storage overhead is:
+Its theoretical storage factor is:
 
 \[
 \frac{6+3}{6}=1.5
@@ -378,13 +455,65 @@ Therefore, the storage requirement is approximately 1.5 times the original data 
 
 WARM files are evaluated using a cost-aware decision mechanism.
 
-Rather than automatically assigning all WARM files to one storage configuration, the policy evaluates the trade-off between potential storage savings and estimated conversion overhead.
+The implementation normalizes three components among the WARM files:
 
-### 10.4 Policy Assignment
+- Potential storage saving.
+- Estimated replication-to-EC conversion I/O.
+- Recent read load.
 
-The implemented policy produces a storage recommendation for each file.
+The implemented decision score is:
 
-It also calculates estimated storage costs, conversion requirements and associated I/O overhead.
+\[
+B =
+0.5S_n
+-
+0.2C_n
+-
+0.3R_n
+\]
+
+Where:
+
+- \(S_n\) is normalized potential storage saving.
+- \(C_n\) is normalized conversion I/O cost.
+- \(R_n\) is normalized read load.
+
+The decision is:
+
+- If \(B > 0\), recommend RS(6,3) erasure coding.
+- Otherwise, retain three-replica replication.
+
+The weights used are:
+
+| Cost Component | Weight |
+|---|---:|
+| Storage saving | 0.5 |
+| Conversion cost | 0.2 |
+| Read load | 0.3 |
+
+This is the implemented heuristic decision mechanism, rather than a general-purpose global optimization solver.
+
+### 10.4 Current Storage and Conversion Status
+
+The policy engine assumes that every file currently uses three-replica replication.
+
+It compares the current storage representation with the recommended final representation.
+
+The implementation produces:
+
+- Current storage policy.
+- Initial temperature-based policy.
+- Final storage policy.
+- Estimated storage usage.
+- Estimated storage saving.
+- Estimated conversion I/O.
+- Conversion-required flag.
+- Conversion status.
+
+The conversion status is assigned as:
+
+- `PENDING` when the recommended policy differs from the current policy.
+- `NOT_REQUIRED` when the current and recommended policies are the same.
 
 **Implementation distinction:** The current policy engine performs storage-policy assignment and analytical cost estimation. It does not physically convert every file between replication and erasure coding.
 
@@ -400,17 +529,23 @@ Let:
 - \(C_R\) represent replicated storage consumption.
 - \(C_E\) represent erasure-coded storage consumption.
 
+### 11.1 Three-Replica Storage
+
 For three-replica storage:
 
 \[
 C_R=3S
 \]
 
+### 11.2 RS(6,3) Erasure-Coded Storage
+
 For RS(6,3) erasure coding:
 
 \[
 C_E=1.5S
 \]
+
+### 11.3 Storage Saving
 
 The theoretical storage saving when changing from three replicas to RS(6,3) is:
 
@@ -422,21 +557,26 @@ The theoretical storage saving when changing from three replicas to RS(6,3) is:
 \text{Storage Saving}=1.5S
 \]
 
-The estimated conversion I/O for replication-to-erasure-coding conversion is modelled as:
+This represents a 50% reduction compared with three-replica storage.
+
+### 11.4 Replication-to-EC Conversion I/O
+
+The implementation estimates conversion I/O as the sum of:
+
+- Reading the original replicated file: \(S\).
+- Writing the erasure-coded representation: \(1.5S\).
+
+Therefore:
+
+\[
+C_{\text{conversion}}=S+1.5S
+\]
 
 \[
 C_{\text{conversion}}=2.5S
 \]
 
-The policy uses a weighted cost-aware decision mechanism with the following weights:
-
-| Cost Component | Weight |
-|---|---:|
-| Storage | 0.5 |
-| Conversion | 0.2 |
-| Read cost | 0.3 |
-
-These weights are used in the implemented heuristic to compare storage-policy alternatives.
+The policy uses a weighted cost-aware decision mechanism with the weights described in Section 10.
 
 The cost model provides analytical estimates rather than measurements of a complete physical conversion process.
 
@@ -472,88 +612,264 @@ The proposed policy combines:
 - Estimated storage savings.
 - Conversion I/O calculations.
 
-### 12.5 Ablation Study
+### 12.5 Main Experimental Results
 
-The ablation study compares the contribution of the different storage-policy components.
+The final synthetic evaluation processes 1,000 files.
 
-| Configuration | Storage Consumption (MB) | Storage Saved (MB) | Estimated Conversion I/O (MB) |
-|---|---:|---:|---:|
-| Full Replication | 1,486,062.18 | 0 | 0 |
-| Full Erasure Coding | 743,031.09 | 743,031.09 | 1,238,385.15 |
-| Temperature-Only Policy | 1,141,949.265 | 344,112.915 | 573,521.525 |
-| Proposed Policy | 1,065,747.675 | 420,314.505 | 700,524.175 |
+| Metric | Result |
+|---|---:|
+| Total files evaluated | 1,000 |
+| Original data size | 495,354.06 MB |
+| Full replication storage | 1,486,062.18 MB |
+| Full RS(6,3) storage | 743,031.09 MB |
+| Proposed policy storage | 1,065,747.675 MB |
+| Estimated storage saving | 420,314.505 MB |
+| Storage reduction vs. replication | 28.28% |
+| Full EC conversion I/O | 1,238,385.15 MB |
+| Proposed policy conversion I/O | 700,524.175 MB |
+| Conversion I/O reduction vs. full EC | 43.43% |
 
-The proposed policy achieves approximately 28.28% estimated storage reduction compared with the full-replication baseline.
+### 12.6 Final Policy Distribution
 
-The ablation results illustrate the trade-off between storage consumption and estimated conversion I/O.
+The integrated policy evaluation produces the following assignments:
+
+| Storage Policy | Number of Files |
+|---|---:|
+| Three-replica replication | 481 |
+| RS(6,3) erasure coding | 519 |
+| **Total** | **1,000** |
+
+The predicted temperature distribution is:
+
+| Predicted Temperature | Number of Files |
+|---|---:|
+| COLD | 455 |
+| HOT | 346 |
+| WARM | 199 |
+| **Total** | **1,000** |
+
+The WARM files are divided by the cost-aware decision:
+
+| WARM File Decision | Number of Files |
+|---|---:|
+| Three-replica replication | 135 |
+| RS(6,3) erasure coding | 64 |
+| **Total WARM Files** | **199** |
 
 ---
 
-## 13. Future Temperature Validation
+## 13. Ablation Study
+
+The ablation study compares the contribution of different storage-policy configurations.
+
+Four configurations are evaluated.
+
+| Configuration | Replication Files | EC Files | Storage Used (MB) | Storage Saved (MB) | Storage Reduction | Conversion I/O (MB) |
+|---|---:|---:|---:|---:|---:|---:|
+| A1 – Full Replication | 1,000 | 0 | 1,486,062.18 | 0 | 0% | 0 |
+| A2 – Full EC | 0 | 1,000 | 743,031.09 | 743,031.09 | 50% | 1,238,385.15 |
+| A3 – Temperature-Only | 545 | 455 | 1,141,949.26 | 344,112.92 | 23.16% | 573,521.52 |
+| A4 – Proposed Policy | 481 | 519 | 1,065,747.68 | 420,314.51 | 28.28% | 700,524.18 |
+
+### 13.1 Ablation Interpretation
+
+**A1 – Full Replication**
+
+All 1,000 files use three-replica storage. This provides the reference configuration with no estimated conversion I/O.
+
+**A2 – Full Erasure Coding**
+
+All 1,000 files use RS(6,3) erasure coding. This provides the lowest theoretical storage consumption but has the highest estimated replication-to-EC conversion I/O.
+
+**A3 – Temperature-Only Policy**
+
+The policy assigns storage based on predicted temperature without the additional cost-aware WARM-file decision.
+
+**A4 – Proposed Policy**
+
+The proposed policy combines future temperature prediction with the cost-aware WARM-file decision.
+
+It achieves approximately 28.28% estimated storage reduction compared with full replication while requiring less estimated conversion I/O than the full-EC configuration.
+
+The ablation results illustrate the trade-off between storage consumption and estimated conversion overhead.
+
+---
+
+## 14. Future Temperature Validation
 
 The project evaluates the ability of the trained model to predict future file temperatures.
 
-The evaluation compares predicted temperatures against subsequently observed access-based temperature labels.
+The evaluation compares predicted temperatures against subsequently observed access-based temperature labels for the selected 1,000 files.
 
-Current validation results:
+### 14.1 Overall Validation Results
 
 | Metric | Result |
 |---|---:|
 | Evaluated files | 1,000 |
 | Correct predictions | 970 |
-| Prediction accuracy | 97% |
+| Incorrect predictions | 30 |
+| Prediction accuracy | 97.00% |
+| 95% Confidence Interval | 95.75% – 97.89% |
+
+### 14.2 Actual Temperature Distribution
+
+| Actual Temperature | Number of Files |
+|---|---:|
+| COLD | 469 |
+| HOT | 346 |
+| WARM | 185 |
+| **Total** | **1,000** |
+
+### 14.3 Class-Wise Validation Results
+
+| Temperature | Precision | Recall | F1-score |
+|---|---:|---:|---:|
+| COLD | 99.12% | 96.16% | 97.62% |
+| HOT | 97.40% | 97.40% | 97.40% |
+| WARM | 91.46% | 98.38% | 94.79% |
 
 This validation is performed within the synthetic workload environment and should not be interpreted as independent real-world workload validation.
 
+The 97% result is a separate future-file validation experiment. It should not be confused with the 91.26% held-out test accuracy reported for the 60-day XGBoost model.
+
 ---
 
-## 14. TPC-DS Workload Evaluation
+## 15. TPC-DS Workload Evaluation
 
 TPC-DS on Apache Spark is used as an additional workload environment.
 
-The processed TPC-DS dataset contains 10 unique table files and 107 recorded access events.
+The processed TPC-DS dataset contains:
 
-The policy evaluation results are:
+- 107 recorded file-access events.
+- 10 unique table files.
+- Five selected query types: Q1, Q3, Q6, Q7 and Q9.
+- 107 READ events.
+- Zero WRITE events.
+
+### 15.1 TPC-DS Table Classification
+
+The workload-based table classification produces:
+
+| Temperature Category | Number of Tables |
+|---|---:|
+| HOT | 3 |
+| WARM | 5 |
+| COLD | 2 |
+| **Total** | **10** |
+
+The HOT tables are assigned three-replica replication.
+
+The COLD tables are assigned RS(6,3) erasure coding.
+
+The WARM tables are evaluated using the workload-based decision applied in the TPC-DS experiment.
+
+### 15.2 TPC-DS Storage Evaluation
+
+The total original storage size of the ten unique table files is 511.1105 MB.
+
+The baseline and proposed results are:
 
 | Attribute | Result |
 |---|---:|
 | Original data size | 511.1105 MB |
 | Full replication storage | 1,533.3315 MB |
 | Full RS(6,3) storage | 766.6658 MB |
-| Proposed storage | 1,486.5350 MB |
+| Proposed policy storage | 1,486.5350 MB |
 | Estimated storage saving | 46.7966 MB |
 | Storage reduction | 3.05% |
-| Estimated conversion I/O | 77.9943 MB |
+| Full EC conversion I/O | 1,277.7762 MB |
+| Proposed conversion I/O | 77.9943 MB |
 
-The results demonstrate how the proposed policy behaves on the selected TPC-DS workload.
+### 15.3 TPC-DS Policy Distribution
 
-The relatively small storage reduction reflects the temperature distribution of the evaluated workload and the resulting policy assignments.
+| Storage Policy | Number of Tables |
+|---|---:|
+| Three-replica replication | 8 |
+| RS(6,3) erasure coding | 2 |
+| **Total** | **10** |
+
+The proposed workload-based policy assigns two COLD tables to erasure coding.
+
+The relatively small storage reduction reflects the temperature distribution and the resulting policy assignments in this selected workload.
+
+These results are analytical storage and conversion-I/O estimates, not measurements of physical conversion between replication and erasure coding.
 
 ---
 
-## 15. Read-Latency Experiment
+## 16. Read-Latency Experiment
 
 A preliminary HDFS read-latency experiment was conducted using a test file.
 
 The experiment performed ten read operations on a 10 MB file.
 
-The measured average latency was approximately:
+### 16.1 Latency Results
 
-\[
-2050\text{ ms}
-\]
+| Metric | Result |
+|---|---:|
+| Number of reads | 10 |
+| File size | 10 MB |
+| Mean latency | 2,050.00 ms |
+| Median latency | 2,095.00 ms |
+| Standard deviation | 256.12 ms |
+| Minimum latency | 1,690.00 ms |
+| Maximum latency | 2,370.00 ms |
+| 95% Mean Latency Confidence Interval | 1,866.78 – 2,233.22 ms |
 
 This experiment provides an initial HDFS read measurement.
 
-It is not a complete physical comparison between replicated and erasure-coded storage latency.
+It is not a complete physical comparison between replicated and erasure-coded storage latency. The measured time also includes command and execution overhead.
 
 ---
 
-## 16. Implementation Details
+## 17. Statistical Analysis
+
+The project includes a statistical-analysis notebook to report confidence intervals for selected experimental results.
+
+### 17.1 XGBoost Test Accuracy
+
+| Metric | Result |
+|---|---:|
+| Total predictions | 7,000 |
+| Correct predictions | 6,388 |
+| Accuracy | 91.26% |
+| 95% Confidence Interval | 90.57% – 91.90% |
+
+### 17.2 Class-Wise Recall Confidence Intervals
+
+| Temperature | Recall | 95% Confidence Interval |
+|---|---:|---:|
+| COLD | 94.38% | 93.52% – 95.12% |
+| HOT | 88.83% | 87.51% – 90.04% |
+| WARM | 88.36% | 86.60% – 89.92% |
+
+### 17.3 Future Temperature Validation Confidence Interval
+
+| Metric | Result |
+|---|---:|
+| Evaluated files | 1,000 |
+| Correct predictions | 970 |
+| Accuracy | 97.00% |
+| 95% Confidence Interval | 95.75% – 97.89% |
+
+### 17.4 HDFS Latency Confidence Interval
+
+| Metric | Result |
+|---|---:|
+| Number of observations | 10 |
+| Mean latency | 2,050.00 ms |
+| 95% Confidence Interval | 1,866.78 – 2,233.22 ms |
+
+These confidence intervals quantify uncertainty around the reported accuracy and latency estimates.
+
+The current statistical-analysis notebook reports confidence intervals and descriptive statistical summaries. It does not establish a separate hypothesis test comparing the models or storage policies.
+
+---
+
+## 18. Implementation Details
 
 The project is implemented using Python, Jupyter Notebook and Apache Spark.
 
-### Main Backend Modules
+### 18.1 Main Backend Modules
 
 | File | Responsibility |
 |---|---|
@@ -572,7 +888,43 @@ The project is implemented using Python, Jupyter Notebook and Apache Spark.
 | `src/run_tpcds_query7.py` | Executes TPC-DS Query 7 |
 | `src/run_tpcds_query9.py` | Executes TPC-DS Query 9 |
 
-### Backend Execution
+### 18.2 Prediction Module
+
+The prediction module loads:
+
+- `models/xgboost_60day_model.pkl`
+- `models/temperature_60day_label_encoder.pkl`
+
+It uses the nine engineered features to predict the temperature category of a file.
+
+### 18.3 Policy Engine Input
+
+The policy engine expects the following input columns:
+
+| Input Column | Description |
+|---|---|
+| `file_id` | Unique file identifier |
+| `file_size_mb` | File size in megabytes |
+| `reads_last_7_days` | Number of read operations in the previous seven days |
+| `predicted_temperature` | Predicted HOT, WARM or COLD category |
+
+### 18.4 Policy Engine Output
+
+The policy engine returns a DataFrame containing fields such as:
+
+- `current_storage_policy`
+- `initial_storage_policy`
+- `final_storage_policy`
+- `replication_storage_mb`
+- `erasure_coding_storage_mb`
+- `potential_storage_saving_mb`
+- `final_storage_used_mb`
+- `estimated_storage_saving_mb`
+- `estimated_conversion_io_mb`
+- `conversion_required`
+- `conversion_status`
+
+### 18.5 Backend Execution
 
 The integrated backend pipeline is executed using:
 
@@ -588,13 +940,15 @@ The pipeline:
 4. Predicts file temperatures.
 5. Applies the storage-policy engine.
 6. Calculates estimated storage and conversion costs.
-7. Stores policy assignments in MongoDB.
+7. Evaluates the policy results.
+8. Stores policy assignments in MongoDB.
+9. Retrieves stored records for verification.
 
 The current execution processes 1,000 files using the trained model.
 
 ---
 
-## 17. Technologies Used
+## 19. Technologies Used
 
 | Technology | Purpose |
 |---|---|
@@ -615,11 +969,13 @@ The current execution processes 1,000 files using the trained model.
 
 ---
 
-## 18. Project Repository Structure
+## 20. Project Repository Structure
+
+The main project structure is organized as follows:
 
 ```text
 BD12/
-
+│
 ├── dataset/
 │   ├── processed/
 │   ├── synthetic/
@@ -627,22 +983,24 @@ BD12/
 │   └── tpcds/
 │       ├── processed/
 │       └── raw/
-
+│
 ├── experiments/
 │   └── tpcds_sql/
 │       ├── generated/
 │       └── templates/
-
+│
 ├── latency_test/
 │   └── results/
-
+│
 ├── models/
 │   ├── decision_tree_model.pkl
+│   ├── decision_tree_no_size_model.pkl
 │   ├── random_forest_model.pkl
 │   ├── xgboost_model.pkl
 │   ├── xgboost_60day_model.pkl
+│   ├── temperature_label_encoder.pkl
 │   └── temperature_60day_label_encoder.pkl
-
+│
 ├── notebooks/
 │   ├── 01_dataset_exploration.ipynb
 │   ├── 02_tpcds_preprocessing.ipynb
@@ -660,22 +1018,35 @@ BD12/
 │   ├── 14_ablation_study.ipynb
 │   ├── 15_statistical_significance.ipynb
 │   └── 16_tpcds_spark_evaluation.ipynb
-
+│
 ├── results/
 │   ├── graphs/
+│   ├── logs/
 │   └── metrics/
-
+│
 ├── src/
 │   ├── collect_tpcds_traces.py
 │   ├── cost_calculator.py
 │   ├── data_generation.py
 │   ├── data_generation_60day.py
+│   ├── data_generation_backup.py
 │   ├── evaluation.py
+│   ├── load_tpcds_tables.py
 │   ├── main.py
 │   ├── mongodb_manager.py
 │   ├── policy_engine.py
-│   └── prediction.py
-
+│   ├── prediction.py
+│   ├── repeat_tpcds_workload.sh
+│   ├── run_tpcds_query3.py
+│   ├── run_tpcds_query6.py
+│   ├── run_tpcds_query7.py
+│   ├── run_tpcds_query9.py
+│   ├── test_cost_calculator.py
+│   ├── test_evaluation.py
+│   ├── test_mongodb.py
+│   ├── test_mongodb_manager.py
+│   └── test_policy_engine.py
+│
 ├── .gitattributes
 ├── .gitignore
 ├── README.md
@@ -684,7 +1055,7 @@ BD12/
 
 ---
 
-## 19. Installation and Execution
+## 21. Installation and Execution
 
 ### Prerequisites
 
@@ -738,23 +1109,26 @@ The backend loads the trained model, predicts file temperatures, applies the sto
 
 ---
 
-## 20. Limitations and Scope
+## 22. Limitations and Scope
 
 The following distinctions are important when interpreting the experimental results.
 
 1. The primary machine-learning training and evaluation environment uses synthetic access traces.
 2. TPC-DS on Spark provides an additional workload-based evaluation environment.
-3. Storage savings and conversion I/O are analytical estimates based on the specified storage assumptions.
-4. The current policy engine recommends storage representations; it does not physically convert every file between replication and erasure coding.
-5. The HDFS read-latency experiment is preliminary and does not establish a complete replication-versus-erasure-coding latency comparison.
-6. The current TPC-DS access trace contains a limited set of query executions and table files.
-7. The 97% future-temperature validation result is obtained within the synthetic workload environment.
+3. The synthetic dataset contains 194,309 access events from 1,000 files over a 60-day observation period.
+4. The TPC-DS workload contains 107 recorded file-access events from ten unique table files and five selected query types.
+5. Storage savings and conversion I/O are analytical estimates based on the specified storage assumptions.
+6. The current policy engine recommends storage representations; it does not physically convert every file between replication and erasure coding.
+7. The HDFS read-latency experiment is preliminary and does not establish a complete replication-versus-erasure-coding latency comparison.
+8. The current TPC-DS access trace contains a limited set of query executions and table files.
+9. The 97% future-temperature validation result is obtained within the synthetic workload environment.
+10. The statistical-analysis notebook reports confidence intervals and descriptive summaries, not a separate hypothesis-significance test comparing all models or policies.
 
 These limitations define the current experimental scope and identify areas for further development.
 
 ---
 
-## 21. Future Enhancements
+## 23. Future Enhancements
 
 Potential future improvements include:
 
@@ -767,22 +1141,27 @@ Potential future improvements include:
 - More advanced cost-optimization strategies.
 - Evaluation of conversion stability and unnecessary transitions.
 - Integration with an interactive storage-management dashboard.
+- Statistical hypothesis testing for model and policy comparisons.
 
 ---
 
-## 22. Conclusion
+## 24. Conclusion
 
 This project presents a predictive storage-management approach that combines machine-learning-based file-temperature classification with cost-aware replication and erasure-coding selection.
 
 By predicting future access behaviour, the system aims to select storage representations that better reflect the expected usage of individual files.
 
-The experimental results demonstrate the potential of the proposed approach to reduce storage consumption compared with a fixed replication configuration while explicitly considering estimated conversion overhead.
+The 60-day synthetic workload experiments show that the proposed policy achieves approximately 28.28% estimated storage reduction compared with a fixed three-replica configuration, while reducing estimated conversion I/O by approximately 43.43% compared with the full-EC configuration.
+
+The future-temperature validation experiment achieves 97% accuracy on 1,000 evaluated files within the synthetic workload environment.
+
+The TPC-DS workload experiment provides an additional evaluation using Spark query-generated table-access traces and demonstrates the behaviour of the policy on a separate analytical workload.
 
 The project combines machine learning, distributed storage concepts, workload processing and cost-based policy evaluation into a unified experimental framework.
 
 ---
 
-## 23. Repository
+## 25. Repository
 
 **GitHub Repository:**
 
