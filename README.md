@@ -66,7 +66,7 @@ The proposed approach considers:
 
 **DOI:** https://doi.org/10.1145/3708994
 
-### 3.1 Concepts adopted from the base paper
+### 3.1 Concepts Adopted from the Base Paper
 
 The base paper provides a systems-oriented understanding of erasure coding in distributed storage environments.
 
@@ -79,7 +79,7 @@ The project builds on the following concepts:
 - Storage-management trade-offs.
 - Practical considerations when deploying erasure coding in distributed systems.
 
-### 3.2 Relationship between the base paper and this project
+### 3.2 Relationship Between the Base Paper and This Project
 
 The base paper is a survey of erasure-coding techniques and distributed storage-system considerations. It does not provide the exact machine-learning-based temperature prediction pipeline implemented in this project.
 
@@ -116,29 +116,29 @@ Instead of relying exclusively on static storage configurations or current acces
 
 The proposed contributions are:
 
-### 5.1 Predictive file-temperature classification
+### 5.1 Predictive File-Temperature Classification
 
 A machine-learning model predicts whether an individual file is likely to be HOT, WARM or COLD based on historical access characteristics.
 
-### 5.2 Temperature-driven storage selection
+### 5.2 Temperature-Driven Storage Selection
 
 The predicted temperature is used to determine the appropriate storage representation:
 
-| Predicted temperature | Storage decision |
+| Predicted Temperature | Storage Decision |
 |---|---|
 | HOT | Three-replica replication |
 | WARM | Cost-aware policy selection |
 | COLD | Reed–Solomon RS(6,3) erasure coding |
 
-### 5.3 Cost-aware decision-making
+### 5.3 Cost-Aware Decision-Making
 
 The policy considers storage savings and estimated conversion I/O instead of making decisions using temperature classification alone.
 
-### 5.4 Comparative evaluation
+### 5.4 Comparative Evaluation
 
 The proposed approach is evaluated against fixed replication, fixed erasure coding and a temperature-only storage-selection strategy.
 
-### 5.5 Multiple workload environments
+### 5.5 Multiple Workload Environments
 
 The project uses synthetic access traces for machine-learning development and TPC-DS workloads executed using Apache Spark for workload-based evaluation.
 
@@ -149,40 +149,40 @@ The project uses synthetic access traces for machine-learning development and TP
 The proposed architecture consists of the following processing stages:
 
 ```text
-                ACCESS TRACE DATASETS
-                         |
-             +-----------+-----------+
-             |                       |
-       Synthetic Traces        TPC-DS Workloads
-             |                       |
-             +-----------+-----------+
-                         |
+                 ACCESS TRACE DATASETS
+                          |
+             +------------+------------+
+             |                         |
+       Synthetic Traces          TPC-DS Workloads
+             |                         |
+             +------------+------------+
+                          |
                  DATA PREPROCESSING
-                         |
-                FEATURE ENGINEERING
-                         |
-             HISTORICAL FILE FEATURES
-                         |
-              TEMPERATURE PREDICTION
-                         |
-             +-----------+-----------+
-             |           |           |
-            HOT        WARM         COLD
-             |           |           |
-        Replication  Cost-Aware   Erasure Coding
-                       Decision
-             |           |           |
-             +-----------+-----------+
-                         |
-                 POLICY ENGINE
-                         |
-                COST CALCULATION
-                         |
-              EXPERIMENTAL EVALUATION
-                         |
-             STORAGE AND I/O COMPARISON
-                         |
-                RESULTS AND GRAPHS
+                          |
+                 FEATURE ENGINEERING
+                          |
+               HISTORICAL FILE FEATURES
+                          |
+                TEMPERATURE PREDICTION
+                          |
+             +------------+------------+
+             |            |            |
+            HOT          WARM         COLD
+             |            |            |
+        Replication   Cost-Aware   Erasure Coding
+                      Decision
+             |            |            |
+             +------------+------------+
+                          |
+                    POLICY ENGINE
+                          |
+                   COST CALCULATION
+                          |
+                EXPERIMENTAL EVALUATION
+                          |
+                STORAGE AND I/O COMPARISON
+                          |
+                    RESULTS AND GRAPHS
 ```
 
 ---
@@ -230,7 +230,28 @@ The workload includes executions of TPC-DS queries Q1, Q3, Q6, Q7 and Q9.
 
 The recorded executions are collected from multiple runs. They do not represent continuous monitoring over the entire period between the first and last execution.
 
-### 7.3 Dataset Processing
+### 7.3 Dataset Downloads
+
+The following links provide access to the individual synthetic datasets stored in this GitHub repository.
+
+#### Processed Synthetic Datasets
+
+These datasets contain processed records used for model development, training and testing.
+
+- [synthetic_60day_ml_ready.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/processed/synthetic_60day_ml_ready.csv)
+- [synthetic_ml_ready.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/processed/synthetic_ml_ready.csv)
+- [synthetic_test.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/processed/synthetic_test.csv)
+- [synthetic_train.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/processed/synthetic_train.csv)
+
+#### Raw Synthetic Access Traces
+
+- [synthetic_access_traces.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/synthetic/synthetic_access_traces.csv)
+
+#### 60-Day Synthetic Access Traces
+
+- [synthetic_access_traces_60day.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/synthetic_60day/synthetic_access_traces_60day.csv)
+
+### 7.4 Dataset Processing
 
 The datasets undergo preprocessing to:
 
@@ -266,7 +287,7 @@ These features provide the model with information about historical access intens
 
 The target temperature is determined using the number of accesses during the subsequent seven-day period.
 
-| Future accesses | Temperature |
+| Future Accesses | Temperature |
 |---|---|
 | 35 or more | HOT |
 | 10–34 | WARM |
@@ -409,7 +430,7 @@ C_{\text{conversion}}=2.5S
 
 The policy uses a weighted cost-aware decision mechanism with the following weights:
 
-| Cost component | Weight |
+| Cost Component | Weight |
 |---|---:|
 | Storage | 0.5 |
 | Conversion | 0.2 |
@@ -532,7 +553,7 @@ It is not a complete physical comparison between replicated and erasure-coded st
 
 The project is implemented using Python, Jupyter Notebook and Apache Spark.
 
-### Main backend modules
+### Main Backend Modules
 
 | File | Responsibility |
 |---|---|
@@ -551,7 +572,7 @@ The project is implemented using Python, Jupyter Notebook and Apache Spark.
 | `src/run_tpcds_query7.py` | Executes TPC-DS Query 7 |
 | `src/run_tpcds_query9.py` | Executes TPC-DS Query 9 |
 
-### Backend execution
+### Backend Execution
 
 The integrated backend pipeline is executed using:
 
@@ -674,28 +695,36 @@ BD12/
 - Apache Hadoop
 - MongoDB
 - Git
+- Git LFS
 
-### Step 1: Clone the repository
+### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy.git
 cd BD12-Team12-Temperature-Predicting-Storage-Policy
 ```
 
-### Step 2: Set up the Python environment
+### Step 2: Set Up Git LFS
+
+```bash
+git lfs install
+git lfs pull
+```
+
+### Step 3: Set Up the Python Environment
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### Step 3: Install dependencies
+### Step 4: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Run the integrated backend
+### Step 5: Run the Integrated Backend
 
 ```bash
 python src/main.py
@@ -753,7 +782,10 @@ The project combines machine learning, distributed storage concepts, workload pr
 
 ## 23. Repository
 
-**GitHub:**  
+**GitHub Repository:**
+
 https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy
 
 **Project:** BD-12 – Temperature-Predicting Replication–Erasure Coding Conversion Policy for Distributed Storage Systems.
+
+**Team:** 12
