@@ -232,24 +232,24 @@ The recorded executions are collected from multiple runs. They do not represent 
 
 ### 7.3 Dataset Downloads
 
-The following links provide access to the individual synthetic datasets stored in this GitHub repository.
+The following links provide access to the individual synthetic datasets.
 
 #### Processed Synthetic Datasets
 
 These datasets contain processed records used for model development, training and testing.
 
-- [synthetic_60day_ml_ready.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/processed/synthetic_60day_ml_ready.csv)
-- [synthetic_ml_ready.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/processed/synthetic_ml_ready.csv)
+- [synthetic_60day_ml_ready.csv](https://docs.google.com/spreadsheets/d/1b9WoPAXb6m_I3JrA5l4X9W5ux7S3XIPm8snHICNBCok/edit?usp=sharing)
+- [synthetic_ml_ready.csv](https://docs.google.com/spreadsheets/d/1pgeCOcZk_-aKScxBdqUOZBCZpOeXXPudHGkBrPhHJOc/edit?usp=sharing)
 - [synthetic_test.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/processed/synthetic_test.csv)
 - [synthetic_train.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/processed/synthetic_train.csv)
 
 #### Raw Synthetic Access Traces
 
-- [synthetic_access_traces.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/synthetic/synthetic_access_traces.csv)
+- [synthetic_access_traces.csv](https://docs.google.com/spreadsheets/d/1shAbFQGu5jRkuZXFq5yzljvF8EgbHT3nIAdzxYQna2k/edit?usp=sharing)
 
 #### 60-Day Synthetic Access Traces
 
-- [synthetic_access_traces_60day.csv](https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy/blob/main/dataset/synthetic_60day/synthetic_access_traces_60day.csv)
+- [synthetic_access_traces_60day.csv](https://docs.google.com/spreadsheets/d/1OSYwS7BssG4dBog6DP3p-J7BPz5s1n3DEuSn-gkkfcY/edit?usp=sharing)
 
 ### 7.4 Dataset Processing
 
@@ -619,7 +619,7 @@ The current execution processes 1,000 files using the trained model.
 
 ```text
 BD12/
-│
+
 ├── dataset/
 │   ├── processed/
 │   ├── synthetic/
@@ -627,22 +627,22 @@ BD12/
 │   └── tpcds/
 │       ├── processed/
 │       └── raw/
-│
+
 ├── experiments/
 │   └── tpcds_sql/
 │       ├── generated/
 │       └── templates/
-│
+
 ├── latency_test/
 │   └── results/
-│
+
 ├── models/
 │   ├── decision_tree_model.pkl
 │   ├── random_forest_model.pkl
 │   ├── xgboost_model.pkl
 │   ├── xgboost_60day_model.pkl
 │   └── temperature_60day_label_encoder.pkl
-│
+
 ├── notebooks/
 │   ├── 01_dataset_exploration.ipynb
 │   ├── 02_tpcds_preprocessing.ipynb
@@ -660,11 +660,11 @@ BD12/
 │   ├── 14_ablation_study.ipynb
 │   ├── 15_statistical_significance.ipynb
 │   └── 16_tpcds_spark_evaluation.ipynb
-│
+
 ├── results/
 │   ├── graphs/
 │   └── metrics/
-│
+
 ├── src/
 │   ├── collect_tpcds_traces.py
 │   ├── cost_calculator.py
@@ -675,7 +675,7 @@ BD12/
 │   ├── mongodb_manager.py
 │   ├── policy_engine.py
 │   └── prediction.py
-│
+
 ├── .gitattributes
 ├── .gitignore
 ├── README.md
@@ -701,6 +701,7 @@ BD12/
 
 ```bash
 git clone https://github.com/dharani7086/BD12-Team12-Temperature-Predicting-Storage-Policy.git
+
 cd BD12-Team12-Temperature-Predicting-Storage-Policy
 ```
 
@@ -715,6 +716,7 @@ git lfs pull
 
 ```bash
 python3 -m venv .venv
+
 source .venv/bin/activate
 ```
 
