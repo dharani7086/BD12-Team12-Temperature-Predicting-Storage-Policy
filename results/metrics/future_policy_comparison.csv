@@ -1,0 +1,4 @@
+actual_temperature,3x_Replication,"RS(6,3)_Erasure_Coding"
+COLD,15,454
+HOT,343,3
+WARM,123,62

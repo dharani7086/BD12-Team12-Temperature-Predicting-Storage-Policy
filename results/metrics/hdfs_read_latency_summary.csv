@@ -1,0 +1,6 @@
+Metric,Value
+Number_of_Reads,10.0
+Average_Latency_ms,2050.0
+Minimum_Latency_ms,1690.0
+Maximum_Latency_ms,2370.0
+Standard_Deviation_ms,256.12496949731394

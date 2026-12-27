@@ -1,0 +1,4 @@
+Policy,Storage_MB,Storage_Saving_MB,Storage_Saving_Percentage,Conversion_IO_MB
+3x Replication,1533.3315,0.0,0.0,0.0
+"RS(6,3) Erasure Coding",766.6658,766.6658,50.0,1277.7762
+Proposed Workload-Based Policy,1486.535,46.7966,3.052,77.9943

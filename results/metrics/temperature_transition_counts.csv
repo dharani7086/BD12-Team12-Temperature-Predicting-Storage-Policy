@@ -1,0 +1,5 @@
+temperature_transition,number_of_transitions
+Cold -> Hot,234
+Hot -> Cold,147
+Warm -> Cold,59
+Warm -> Hot,58

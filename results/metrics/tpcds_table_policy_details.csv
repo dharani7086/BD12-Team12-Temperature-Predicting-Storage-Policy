@@ -1,0 +1,11 @@
+file_id,access_count,file_size_mb,read_count,write_count,temperature_category,recommended_policy,required_storage_mb
+store_sales.dat,23,370.4504,23,0,HOT,3x Replication,1111.3512
+date_dim.dat,22,9.8395,22,0,HOT,3x Replication,29.518499999999996
+item.dat,17,4.8179,17,0,HOT,3x Replication,14.4537
+customer.dat,11,12.5974,11,0,WARM,3x Replication,37.7922
+customer_address.dat,6,5.2473,6,0,WARM,3x Replication,15.741900000000001
+customer_demographics.dat,6,76.9235,6,0,WARM,3x Replication,230.77050000000003
+promotion.dat,6,0.0355,6,0,WARM,3x Replication,0.10649999999999998
+reason.dat,6,0.0013,6,0,WARM,3x Replication,0.0039
+store.dat,5,0.003,5,0,COLD,"RS(6,3) Erasure Coding",0.0045000000000000005
+store_returns.dat,5,31.1947,5,0,COLD,"RS(6,3) Erasure Coding",46.79205

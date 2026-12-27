@@ -1,0 +1,15 @@
+Metric,Value,Unit
+Total files evaluated,1000.0,Files
+Future temperature prediction accuracy,97.0,%
+Original data size,495354.06000000006,MB
+3x Replication storage,1486062.1800000002,MB
+"RS(6,3) Erasure Coding storage",743031.0900000001,MB
+Proposed policy storage,1065747.6749999998,MB
+Storage reduction vs Replication,28.283776456783276,%
+Full EC conversion I/O,1238385.1500000001,MB
+Proposed policy conversion I/O,700524.1749999999,MB
+Conversion I/O reduction vs Full EC,43.4324470864335,%
+Actual HOT files retained in Replication,99.13294797687861,%
+Actual COLD files placed in EC,96.80170575692964,%
+Actual WARM files assigned to Replication,123.0,Files
+Actual WARM files assigned to EC,62.0,Files

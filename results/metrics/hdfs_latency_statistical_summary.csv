@@ -1,0 +1,2 @@
+Experiment,Number_of_Reads,Mean_Latency_ms,Median_Latency_ms,Std_Deviation_ms,Minimum_Latency_ms,Maximum_Latency_ms,CI_Lower_ms,CI_Upper_ms
+HDFS_Read_Latency_Benchmark,10,2050.0,2095.0,256.12496949731394,1690.0,2370.0,1866.7792342740436,2233.2207657259564

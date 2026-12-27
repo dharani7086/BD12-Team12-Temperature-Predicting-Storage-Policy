@@ -1,0 +1,4 @@
+actual_temperature,COLD,HOT,WARM
+COLD,451,9,9
+HOT,1,337,8
+WARM,3,0,182

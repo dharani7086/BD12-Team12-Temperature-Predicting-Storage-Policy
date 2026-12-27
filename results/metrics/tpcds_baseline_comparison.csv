@@ -1,0 +1,6 @@
+Metric,3x Replication,"RS(6,3) Erasure Coding"
+Original Storage (MB),511.1105,511.1105
+Required Storage (MB),1533.3315,766.6658
+Storage Saving (MB),0.0,766.6658
+Storage Saving (%),0.0,50.0
+Conversion I/O (MB),0.0,1277.7762

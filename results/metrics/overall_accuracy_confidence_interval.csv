@@ -1,0 +1,2 @@
+Model,Total_Predictions,Correct_Predictions,Accuracy_Percent,CI_Lower_Percent,CI_Upper_Percent
+XGBoost_60Day,7000,6388,91.25714285714285,90.57259870834943,91.8964280040765

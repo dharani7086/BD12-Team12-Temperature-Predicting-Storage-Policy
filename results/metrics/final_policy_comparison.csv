@@ -1,0 +1,4 @@
+Storage_Policy,Storage_Used_MB,Storage_Saved_MB,Storage_Reduction_Percent,Conversion_IO_MB
+3x_Replication,1486062.18,0.0,0.0,0.0
+"RS(6,3)_Erasure_Coding",743031.09,743031.09,50.0,1238385.15
+Proposed_Cost_Aware_Policy,1065747.6749999998,420314.505,28.283776456783254,700524.175

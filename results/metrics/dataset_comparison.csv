@@ -1,0 +1,8 @@
+Metric,Synthetic Dataset,TPC-DS Dataset
+Total Access Records,194309,95.0
+Unique Files/Tables,1000,10.0
+READ Operations,165010,95.0
+WRITE Operations,29299,0.0
+Unique Storage Size (MB),495354.06,511.11
+Observation Period (Days),60,1.0
+Query Executions,Not Applicable,25.0

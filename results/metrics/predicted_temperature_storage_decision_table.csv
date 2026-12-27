@@ -1,0 +1,5 @@
+predicted_temperature,final_storage_policy,File_Count,Total_Size_MB,Percentage
+COLD,"RS(6,3)_Erasure_Coding",455,229408.61,100.0
+HOT,3x_Replication,346,168330.73,100.0
+WARM,3x_Replication,135,46813.66,67.8391959798995
+WARM,"RS(6,3)_Erasure_Coding",64,50801.06,32.1608040201005
